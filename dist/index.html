@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fffdfb">
+  <meta name="description" content="Try a manicure on your own hand. Explore colors, shapes, lengths and nail art in the Nail Muse virtual try-on studio.">
+  <title>Nail Muse — Virtual Try-On Studio</title>
+  <link rel="icon" href="assets/flower.svg">
+  <link rel="stylesheet" href="style.css">
+  <link rel="preload" href="assets/cherry.jpg" as="image">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header>
+    <div class="top wrap">
+      <a class="logo" href="#studio" aria-label="Nail Muse home"><img src="assets/flower.svg" alt="">Nail<em>Muse</em></a>
+      <nav aria-label="Main">
+        <a href="#studio" id="studio-link" aria-current="page">Try-On Studio</a>
+        <a href="#inspiration" id="inspo-link">Inspiration</a>
+        <button data-act="help">How it works</button>
+      </nav>
+      <button class="saved-link" data-act="saved"><i data-icon="heart"></i>Saved looks<span id="count" hidden></span></button>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="studio" id="studio" aria-label="Virtual try-on">
+      <div class="left">
+        <div class="preview" id="preview">
+          <canvas id="result" width="1254" height="1254" role="img" aria-label="Manicure preview"></canvas>
+          <button class="floating hand" data-act="hand"><i data-icon="hand"></i><span id="hand-name">Sample hand</span><i data-icon="down"></i></button>
+          <button class="floating circle" data-act="expand" aria-label="Enlarge preview" title="Enlarge"><i data-icon="expand"></i></button>
+          <button class="floating compare" data-act="compare" aria-pressed="false"><i data-icon="compare"></i><span>Compare</span></button>
+          <button hidden class="floating adjust" data-act="adjust"><i data-icon="sliders"></i>Adjust fit</button>
+        </div>
+        <div class="photo-actions">
+          <button class="outline wide" data-act="upload"><i data-icon="upload"></i><span id="upload-text">Upload your hand photo</span></button>
+          <button class="outline download" data-act="download" aria-label="Download preview" title="Download preview"><i data-icon="download"></i></button>
+        </div>
+        <div class="privacy"><i data-icon="lock"></i>Your photo stays on this device</div>
+      </div>
+      <div class="editor">
+        <div class="heading">
+          <h1>Design your <em>nails</em></h1>
+          <button class="subtle reset" data-act="reset"><i data-icon="reset"></i>Reset</button>
+        </div>
+        <div class="controls">
+          <section>
+            <div class="label"><h2>Color</h2><span class="subtle" id="color-name"></span><button class="more" data-act="colors">All colors<i data-icon="next"></i></button></div>
+            <div class="palette" id="palette"></div>
+          </section>
+          <section>
+            <div class="label"><h2>Nail shape</h2></div>
+            <div class="options" id="shape"></div>
+          </section>
+          <section>
+            <div class="label"><h2>Length</h2></div>
+            <div class="options" id="length"></div>
+          </section>
+          <section>
+            <div class="label"><h2>Finish</h2></div>
+            <div class="options" id="finish"></div>
+          </section>
+          <section>
+            <div class="label"><h2>Nail art</h2><button class="more" data-act="art">All designs<i data-icon="next"></i></button></div>
+            <div class="options" id="art"></div>
+          </section>
+        </div>
+        <div class="cta">
+          <button class="primary wide" data-act="stylist"><i data-icon="sparkles"></i>Style me with AI</button>
+          <button class="outline save" data-act="save"><i data-icon="heart"></i><span>Save look</span></button>
+        </div>
+      </div>
+    </section>
+    <section id="inspiration">
+      <div class="heading"><h2 id="collection-title">Trending <em>looks</em></h2><button class="more" data-act="moreLooks">View all<i data-icon="next"></i></button></div>
+      <div id="collections"></div>
+      <div id="looks" class="grid"></div>
+    </section>
+    <footer><a class="logo" href="#studio"><img src="assets/flower.svg" alt="">Nail<em>Muse</em></a><button class="subtle" data-act="help">How it works</button></footer>
+  </main>
+  <dialog id="modal" aria-labelledby="dialog-title">
+    <div class="d-head"><h2 id="dialog-title"></h2><button class="close" data-act="close" aria-label="Close"><i data-icon="close"></i></button></div>
+    <div id="body"></div>
+  </dialog>
+  <div id="toast" role="status"></div>
+  <input type="file" id="file" hidden accept="image/jpeg,image/png,image/webp,image/heic,image/heif">
+  <input type="file" id="reference" hidden accept="image/jpeg,image/png,image/webp">
+</body>
+</html>
