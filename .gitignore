@@ -1,2 +1,10 @@
 .DS_Store
 *.log
+
+# Private reference material and local QA
+Manicure References/
+My Sets/
+labels.csv
+private-cases/
+*.zip
+__pycache__/

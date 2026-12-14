@@ -6,13 +6,14 @@ export const colors=[
  ['Milk Bath','#fff6e9'],['Peach Veil','#edb4a1'],['Dusty Rose','#c77984'],['Peony','#eb617e'],['Watermelon','#ed4459'],
  ['Cinnamon','#a04b39'],['Mahogany','#663630'],['Espresso','#432325'],['Merlot','#42091b'],['Plum','#5a2941'],['Burnt Coral','#d85a3c'],['Tangerine','#fb8833'],
  ['Apricot','#ffc39d'],['Buttercream','#f4e294'],['Champagne','#dcb879'],['Honey','#d49636'],['Sage','#a5af91'],['Matcha','#73864b'],['Emerald','#195544'],
- ['Mint','#a3dcca'],['Sky Blue','#93bde0'],['Blue Hour','#526798'],['Ocean','#144069'],['Grape','#714b91'],['Silver','#b4b5c1'],['White','#fffefd']
+ ['Mint','#a3dcca'],['Sky Blue','#93bde0'],['Blue Hour','#526798'],['Ocean','#144069'],['Grape','#714b91'],['Silver','#b4b5c1'],['White','#fffefd'],
+ ['Latte','#ae7865'],['Porcelain','#2851a2'],['Ruby','#af0c26'],['Peach Jelly','#ff905d'],['Glacier','#a6bee4']
 ];
 export const options={
-  shape:['Almond','Oval','Square','Coffin','Stiletto'],
-  length:['Short','Medium','Long'],
-  finish:['Glossy','Matte','Chrome','Glitter'],
-  art:['Solid','French','Ombré','Floral','Swirl','Hearts','Dots','Aura','Gold tips']
+  shape:['Almond','Oval','Square','Coffin','Stiletto','Round','Squoval'],
+  length:['Short','Natural','Medium','Long'],
+  finish:['Glossy','Matte','Chrome','Glitter','Satin'],
+  art:['Solid','French','Ombré','Floral','Swirl','Hearts','Dots','Aura','Gold tips','Marble','Flakes']
 };
 export const gallery=[
   ['Rose Glaze',1,'Oval','Medium','Chrome','Solid','light','Romantic','glazed donut silky reflective metallic shiny polished satin pearl iridescent'],
@@ -28,17 +29,31 @@ export const gallery=[
   ['Sweetheart',5,'Almond','Medium','Glossy','Hearts','light','Romantic','cute heart love date valentine romantic rose pretty sweet'],
   ['Blue Aura',30,'Square','Medium','Glossy','Aura','natural','Playful','aura colorful airbrush blue beach vacation ocean cool trend']
 ].map(([name,index,shape,length,finish,art,hand,mood,terms])=>({name,d:{color:colors[index][1],shape,length,finish,art},hand,mood,terms}));
+gallery.push(...[
+  ['Latte Light','natural','Minimal','coffee latte velvet magnetic cat eye','#ae7865','Oval','Natural','Glossy','Solid','Cat eye','#fce2bd'],
+  ['Porcelain Blue','deep','Minimal','blue french soft square clean','#2851a2','Squoval','Medium','Glossy','French','Plain','#f0dfdc'],
+  ['Ruby Kiss','light','Romantic','love heart date red','#af0c26','Almond','Medium','Glossy','Hearts','Ceramic','#ffdedc'],
+  ['Peach Jelly','natural','Romantic','jelly satin peach summer sheer','#ff905d','Round','Short','Satin','Ombré','Jelly','#f6d7d4'],
+  ['Polar Lights','deep','Playful','holographic iridescent sparkle aurora ice','#a6bee4','Almond','Medium','Glossy','Flakes','Aurora','#f5f4fc'],
+  ['Liquid Silver','light','Bold','metal silver mirror black dramatic','#25202b','Coffin','Long','Chrome','Solid','Plain','#dbd6dd']
+].map(([name,hand,mood,terms,color,shape,length,finish,art,texture,accent])=>({
+  name,hand,mood,terms,d:{color,shape,length,finish,art,texture,accent,
+    opacity:texture==='Jelly'?75:100,gems:name==='Liquid Silver'?[{kind:'Bar',color:'#eeeef1',x:0,y:64,size:50,angle:20}]:[]}
+})));
 export const colorName=color=>colors.find(c=>c[1]===color)?.[0]||color.toUpperCase();
 const aliases={red:3,burgundy:4,wine:4,cherry:4,pink:1,beige:2,brown:16,cream:9,nude:2,ivory:9,purple:32,lilac:6,lavender:6,green:26,teal:7,black:8,orange:21,peach:10,coral:20,blue:29,navy:31,yellow:23,gold:24,grey:33,gray:33,rose:12,white:34};
 export function parseRequest(text) {
   const words=text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').split(/[^a-z]+/).filter(Boolean);
   const result={};
   for(const [prop,values] of Object.entries(options)) {
-    const value=values.find(v=>words.join(' ').includes(v.toLowerCase().replace('é','e')));
+    const value=values.find(v=>(' '+words.join(' ')+' ').includes(' '+v.toLowerCase().replace('é','e')+' '));
     if(value)result[prop]=value;
   }
   if(words.includes('flowers')||words.includes('daisies'))result.art='Floral';
   if(words.includes('sparkly')||words.includes('sparkle'))result.finish='Glitter';
+  for(const tex of ['Jelly','Ceramic','Shimmer','Aurora','Cat eye'])if(words.join(' ').includes(tex.toLowerCase()))result.texture=tex;
+  if(words.includes('mirror'))result.finish='Chrome';
+  if(result.texture==='Jelly')result.opacity=72;
   const exact=colors.find(([name])=>text.toLowerCase().includes(name.toLowerCase()));
   const keyword=words.find(w=>Object.hasOwn(aliases,w));
   if(exact||keyword)result.color=(exact||colors[aliases[keyword]])[1];
@@ -68,7 +83,7 @@ export function matchLooks(handInfo, mood, text, reference) {
     const difference=Math.abs(brightness(d.color)-level);
     score+=mood==='Minimal'?2-difference/100:difference/90;
     const contrast=difference>75?'This shade stands out against your skin in the photo.':'This shade keeps the contrast with your hand soft.';
-    const shape=['Oval','Almond','Stiletto'].includes(d.shape)?
+    const shape=['Oval','Almond','Stiletto','Round'].includes(d.shape)?
       (ratio<1.3?'A tapered tip gives shorter nail beds a longer silhouette.':'The taper follows the natural length of your nails.'):
       'The flatter tip emphasizes the width of the nail.';
     return {score,d,reason:contrast+' '+shape};

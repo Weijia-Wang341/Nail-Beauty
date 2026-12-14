@@ -1,3 +1,4 @@
+import {fingers} from './recipe.js';
 import {paintNail} from './polish.js';
 
 export async function readImage(file){
@@ -87,7 +88,7 @@ export async function detect(c) {
     // The last landmark is typically inside the finger pad. Place the free
     // edge beyond it, accounting for perspective on a foreshortened thumb.
     const travel=len-w*(finger===0 ? .59 : .55);
-    return [[x+Math.sin(angle)*travel,y-Math.cos(angle)*travel,w,angle*180/Math.PI,len]];
+    return [[x+Math.sin(angle)*travel,y-Math.cos(angle)*travel,w,angle*180/Math.PI,len,finger]];
   });
   return nails;
 }
@@ -99,6 +100,7 @@ export function editFit(root,photo,preset,d,message,done){
   root.innerHTML=`<p class="note" id="fit-tip"></p>
     <canvas id="fit" aria-label="Tap the center of a nail to fit polish"></canvas>
     <div class="fit-actions"><button class="choice" id="add">+ Add nail</button><button class="choice" id="next">Next nail</button><button class="choice" id="remove">Remove nail</button></div>
+    <label class="assign">Selected finger <select id="assign">${fingers.map((name,i)=>`<option value="${i}">${name}</option>`).join("")}</select></label>
     <div class="ranges"><label>Width<input type="range" id="width" min="0.01" max=".21" step=".001"></label>
     <label>Length<input id="size" type="range" min=".012" max=".3" step=".001"></label><label>Angle<input type="range" id="angle" min="-180" max="180" step="1"></label></div>
     <button class="primary" id="accept">Try on nails</button>`;
@@ -113,7 +115,7 @@ export function editFit(root,photo,preset,d,message,done){
     ctx.drawImage(photo,0,0);
     nails.forEach((p,i)=>{
       ctx.globalAlpha=i===idx ? .78 : .58;
-      paintNail(ctx,p,{...d,length:'Short',shape:'Oval',art:'Solid'});
+      paintNail(ctx,p,{...d[p[5]],width:100,opacity:100,gems:[],length:'Short',shape:'Oval',art:'Solid'});
       ctx.globalAlpha=1;
       if(i===idx){
         const [x,y]=center(p);
@@ -123,6 +125,8 @@ export function editFit(root,photo,preset,d,message,done){
       }
     });
     q('#fit-tip').textContent=placing?'Tap the center of a nail to place it. Use Angle to point it toward the fingertip.':message;
+    q('#assign').disabled=!nails.length;
+    q('#assign').value=nails[idx]?.[5]??'';
     q('#accept').disabled=q('#remove').disabled=!nails.length;
     q('#next').disabled=nails.length<2;
     q('#add').disabled=nails.length>=5;
@@ -149,6 +153,7 @@ export function editFit(root,photo,preset,d,message,done){
     const nearest=distances.indexOf(Math.min(...distances));
     if(placing||(!nails.length)||(distances[nearest]>nails[nearest][2]*1.5&&nails.length<5)){
       const p=idx<0?[0,0,.07*unit,180,.088*unit]:[...nails[idx]];
+      p[5]=fingers.findIndex((_,i)=>!nails.some(n=>n[5]===i));
       move(p,x,y);idx=nails.push(p)-1;placing=false;
       message='Drag to move. Tap another bare nail to add it, or adjust the selected nail below.';
     }else{idx=nearest}
@@ -166,6 +171,11 @@ export function editFit(root,photo,preset,d,message,done){
   q('#add').onclick=()=>{placing=!placing||!nails.length;render()};
   q('#next').onclick=()=>{idx=(idx+1)%nails.length;placing=false;render()};
   q('#remove').onclick=()=>{nails.splice(idx,1);idx=nails.length-1;placing=!nails.length;render()};
+  q('#assign').onchange=e=>{
+    const target=Number(e.target.value),other=nails.find(n=>n[5]===target);
+    if(other)other[5]=nails[idx][5];
+    nails[idx][5]=target;render();
+  };
   q('#accept').onclick=()=>done(nails);
   render();
 }

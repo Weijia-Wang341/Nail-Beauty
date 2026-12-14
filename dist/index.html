@@ -8,6 +8,7 @@
   <title>Nail Muse — Virtual Try-On Studio</title>
   <link rel="icon" href="assets/flower.svg">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="studio.css">
   <link rel="preload" href="assets/cherry.jpg" as="image">
   <script type="module" src="app.js"></script>
 </head>
@@ -18,6 +19,7 @@
       <nav aria-label="Main">
         <a href="#studio" id="studio-link" aria-current="page">Try-On Studio</a>
         <a href="#inspiration" id="inspo-link">Inspiration</a>
+        <button data-act="match">Photo match</button>
         <button data-act="help">How it works</button>
       </nav>
       <button class="saved-link" data-act="saved"><i data-icon="heart"></i>Saved looks<span id="count" hidden></span></button>
@@ -31,26 +33,32 @@
           <button class="floating hand" data-act="hand"><i data-icon="hand"></i><span id="hand-name">Sample hand</span><i data-icon="down"></i></button>
           <button class="floating circle" data-act="expand" aria-label="Enlarge preview" title="Enlarge"><i data-icon="expand"></i></button>
           <button class="floating compare" data-act="compare" aria-pressed="false"><i data-icon="compare"></i><span>Compare</span></button>
-          <button hidden class="floating adjust" data-act="adjust"><i data-icon="sliders"></i>Adjust fit</button>
+          <button class="floating rotate" data-act="study"><i data-icon="cube"></i>3D view</button>
         </div>
         <div class="photo-actions">
           <button class="outline wide" data-act="upload"><i data-icon="upload"></i><span id="upload-text">Upload your hand photo</span></button>
-          <button class="outline download" data-act="download" aria-label="Download preview" title="Download preview"><i data-icon="download"></i></button>
+          <button hidden class="outline adjust" data-act="adjust"><i data-icon="sliders"></i>Adjust fit</button>
+          <button class="outline download" data-act="export" aria-label="Export preview or salon card" title="Export preview or salon card"><i data-icon="download"></i><span>Export</span></button>
         </div>
         <div class="privacy"><i data-icon="lock"></i>Your photo stays on this device</div>
       </div>
       <div class="editor">
         <div class="heading">
           <h1>Design your <em>nails</em></h1>
-          <button class="subtle reset" data-act="reset"><i data-icon="reset"></i>Reset</button>
+          <div class="history">
+            <button aria-label="Undo" title="Undo" disabled data-act="undo"><i data-icon="undo"></i></button>
+            <button aria-label="Redo" title="Redo" disabled data-act="redo"><i data-icon="undo"></i></button>
+            <button class="subtle reset" data-act="reset"><i data-icon="reset"></i>Reset</button></div>
         </div>
+        <div id="scope" role="group" aria-label="Choose the nails to edit"></div>
+        <button class="more" id="unseen" data-act="study" hidden></button>
         <div class="controls">
           <section>
             <div class="label"><h2>Color</h2><span class="subtle" id="color-name"></span><button class="more" data-act="colors">All colors<i data-icon="next"></i></button></div>
             <div class="palette" id="palette"></div>
           </section>
           <section>
-            <div class="label"><h2>Nail shape</h2></div>
+            <div class="label"><h2>Nail shape</h2><button class="more" data-act="shapes">All shapes<i data-icon="next"></i></button></div>
             <div class="options" id="shape"></div>
           </section>
           <section>
@@ -58,7 +66,7 @@
             <div class="options" id="length"></div>
           </section>
           <section>
-            <div class="label"><h2>Finish</h2></div>
+            <div class="label"><h2>Finish</h2><button class="more" data-act="effects">Effects &amp; charms<i data-icon="next"></i></button></div>
             <div class="options" id="finish"></div>
           </section>
           <section>
@@ -85,6 +93,7 @@
   </dialog>
   <div id="toast" role="status"></div>
   <input type="file" id="file" hidden accept="image/jpeg,image/png,image/webp,image/heic,image/heif">
+  <input type="file" id="camera" hidden accept="image/*" capture="environment">
   <input type="file" id="reference" hidden accept="image/jpeg,image/png,image/webp">
 </body>
 </html>
