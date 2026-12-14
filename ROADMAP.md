@@ -3,6 +3,29 @@
 **First question for customers**  
 Can you tell which shape and color you prefer on your own hand, and would you bring the preview to a nail appointment?
 
+## Next milestone • Recommend the whole look
+
+Start with **nails and optional ring pairings**. First help the customer decide which design to wear. Then offer a realistic image of their favorite. Save rotatable 3D for a separate experiment after customers have tried the pairing advice.
+
+### Owner checklist
+
+- [ ] Pick five signature manicures and write a sentence about *why* each works. Include at least one design you would change for shorter nails. Use the [style library and examples](stylist/README.md).
+- [ ] Ask a nail artist to check each recipe, shape, minimum length, available polish and possible substitutions. Decide whether ring suggestions should use a customer's own jewelry, generic styles or products you actually sell.
+- [ ] Make five side-by-side examples where only one detail changes. Record which version you prefer, the reason and when you would switch your choice. See [the comparison template](stylist/comparisons.md).
+- [ ] Choose a target market and languages. Collect recent local references in the [trend notebook](stylist/trends.md). Review monthly and retire dated suggestions.
+- [ ] Try ten different customer requests with a stylist. Include a wide band, silver-only jewelry, no rings, a short length limit and mixed lighting. Use [the test cases](stylist/tests.md) to track mistakes.
+
+These are planning documents. The current site still uses its existing catalog. The examples here are proposed starting points for your review.
+
+### Development checklist
+
+- [ ] Keep improving fit. Ask about daily activities, length limits, jewelry already being worn, preferred metal and whether the customer wants a quiet or eye-catching look. Let them skip any question.
+- [ ] Return up to three editable options. Keep one close to the request, make another a practical variation, and offer a trend only if it fits. Include a one-line reason, optional ring pairing and a short note for the nail artist. Never redraw the customer's jewelry without a request.
+- [ ] Connect approved salon notes to the stylist. Filter for customer restrictions and salon feasibility first. Rank by personal preferences next. Use trends to break ties. Let the customer change rings without resetting their nails.
+- [ ] Start with structured text and on-device measurements. Add a server for any paid model calls, enforce usage limits there, and keep the existing local preview available. Get separate permission before sending a photo to a cloud service. Update the current photo privacy message before that feature ships.
+- [ ] Compare a salon expert's choices against the recommendations and collect optional feedback after real appointments. Track preview accuracy independently of aesthetic preference.
+- [ ] Test one optional photo edit for a chosen look. Check finger count, hand shape, skin texture, cuticles, lighting and existing rings. For 3D, prototype rotating a single nail and its curvature first. Then evaluate guided front, side and angled views for a whole hand. Budget for geometry, materials and rendering separately.
+
 ## How to run a test
 
 1. Try a sample hand. Keep the color fixed and compare short oval with long almond. Tap **Compare** to return to the bare hand.
@@ -34,8 +57,12 @@ New motifs require a drawing routine in [the renderer](dist/polish.js). For the 
 | Priority | Work | How to evaluate it |
 | --- | --- | --- |
 | 1 | Improve nail outlines and matching across different fingers, lighting conditions, skin tones, cameras and hand poses. Test with consenting customers. | Count misaligned nails, time spent correcting them, and whether the final manicure matches the preview. |
-| 2 | Give salon staff an editor for designs, shade codes, photos and professional advice. Add a conversational model that retrieves this material and produces editable design choices. | Test requests that include several preferences, exclusions and reference pictures. Check the salon can deliver each recommendation. |
+| 2 | Recommend nail and ring combinations using the approved style library. Give staff an editor for designs, shade codes and advice. Add a conversational model after testing the rules. | Check customer constraints, explain choices, and confirm a nail artist can deliver each look. |
 | 3 | Explore realistic rendering from a masked photo. Offer an optional guided capture of multiple angles for a rotatable 3D or live camera try-on. | Compare against real side and front views, especially curve, thickness and free edge. |
 | 4 | Add optional accounts, private collections, favorites across devices and exportable appointment cards. | Verify deletion, export, consent and private-by-default sharing before storing photos. |
 | 5 | Consider a community where designers publish credited looks that customers can try. | Start with opt-in profiles, permission to reuse designs, moderation, reporting and removal tools. |
+
+## Archive
+
+[AI cost notes and calculator](stylist/archive/budget.md)
 

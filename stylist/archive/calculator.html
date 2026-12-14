@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nail Muse | AI pilot budget</title>
+<style>
+@font-face{font-family:DM;src:url(../../dist/fonts/dm400.ttf)}
+@font-face{font-family:Editorial;src:url(../../dist/fonts/serif.ttf)}
+*{box-sizing:border-box}
+body{font:1rem/1.55 DM,system-ui,sans-serif;margin:0;color:#342328;background:#fffcfa}
+main{max-width:990px;margin:auto;padding:clamp(1rem,5vw,3.5rem)}
+header{display:flex;align-items:center;gap:.5rem;font:2.05rem Editorial,Georgia,serif;color:#751e39}
+h1{font:clamp(2.6rem,7vw,4.45rem)/1.05 Editorial,Georgia,serif;margin:1.7rem 0 .65rem;letter-spacing:-.02em}
+p{margin:.5rem 0 1.35rem}
+.layout{display:grid;grid-template-columns:1fr .94fr;gap:2rem;align-items:start;margin:2rem 0}
+aside{background:#651931;color:#fff9f5;border-radius:20px;padding:1.7rem}
+aside>output{font:clamp(2.6rem,6vw,4rem) Editorial,Georgia,serif;display:block;overflow-wrap:anywhere}
+dl{border-top:1px solid #ffffff54;padding:1rem 0 0}
+dl div{display:flex;justify-content:space-between;margin-bottom:.65rem;gap:.75rem}
+dd{margin:0;overflow-wrap:anywhere;text-align:right}
+label{display:block;margin:0 0 .9rem}
+input,button{font:inherit;color:inherit;border:1px solid #d8c1c6;padding:.55rem .85rem;border-radius:10px;background:white}
+input{width:100%;margin-top:.27rem}
+input:invalid{border-color:#be1600}
+button,summary{cursor:pointer;color:#751e39}
+button{margin-top:1rem}
+summary{padding:.55rem 0}
+small,footer{display:block;font-size:.9rem}
+footer{color:#674f57;border-top:1px solid #e4d2d6;padding-top:1rem}
+a{color:#751e39}
+@media(max-width:670px){.layout{grid-template-columns:1fr;gap:1.25rem}aside{padding:1.3rem}}
+</style>
+</head>
+<body>
+<main>
+  <header><img width="36" height="36" src="../../dist/assets/flower.svg" alt="">Nail Muse</header>
+  <h1>Plan your AI pilot</h1>
+  <p>Estimate a month of styling advice in US dollars. The current local preview costs $0 in API usage. Set calls per consultation to zero to model that version.</p>
+  <div class="layout">
+    <form id="inputs">
+      <label>Consultations per month<input type="number" name="sessions" min="0" step="1" value="1000" required></label>
+      <label>Average paid calls per consultation<input type="number" name="calls" min="0" step="any" value="1" required></label>
+      <details>
+        <summary>Adjust token counts and rates</summary>
+        <label>Input tokens per call<input type="number" name="inputTokens" min="0" step="any" value="1500" required></label>
+        <label>Output tokens per call<input type="number" name="outputTokens" min="0" step="any" value="350" required></label>
+        <label>USD per million input tokens<input type="number" name="inputRate" min="0" step="any" value="0.75" required></label>
+        <label>USD per million output tokens<input type="number" name="outputRate" min="0" step="any" value="4.50" required></label>
+      </details>
+      <details>
+        <summary>Include optional photo edits</summary>
+        <label>Paid edits per month, including retries<input type="number" name="edits" min="0" step="1" value="0" required></label>
+        <label>Average USD per edit, including inputs<input type="number" name="perEdit" min="0" step="any" placeholder="Enter a measured or assumed cost"></label>
+      </details>
+      <button type="reset">Reset example</button>
+    </form>
+    <aside aria-live="polite">
+      Estimated monthly API cost
+      <output id="total"></output>
+      <div id="breakdown">
+        <dl>
+          <div><dt>Text advice</dt><dd id="textCost"></dd></div>
+          <div><dt>Photo edits</dt><dd id="imageCost"></dd></div>
+          <div><dt>Input tokens</dt><dd id="inCount"></dd></div>
+          <div><dt>Output tokens</dt><dd id="outCount"></dd></div>
+        </dl>
+        <small>Token counts cover text calls. Photo costs use the amount you enter. Excludes hosting, taxes, other tools and 3D development.</small>
+      </div>
+      <small id="warning"></small>
+    </aside>
+  </div>
+  <footer>Defaults use illustrative token counts and <a href="https://developers.openai.com/api/docs/models/gpt-5.4-mini">GPT-5.4 mini rates</a> checked December 13, 2026. One call can suggest several looks. This calculator makes no purchases or model requests.</footer>
+</main>
+<script>
+const form=document.querySelector('form');
+const money=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:4});
+function estimate(v){
+  const calls=v.sessions*v.calls;
+  const input=calls*v.inputTokens,output=calls*v.outputTokens;
+  const text=(input*v.inputRate+output*v.outputRate)/1e6;
+  const images=v.edits*v.perEdit;
+  return {input,output,text,images,total:text+images};
+}
+function update(){
+  const put=(id,value)=>document.getElementById(id).textContent=value;
+  const entries=Object.fromEntries(new FormData(form));
+  const e=estimate(entries);
+  const missing=Number(entries.edits)>0&&!entries.perEdit;
+  const valid=form.checkValidity()&&Number.isFinite(e.total)&&!missing;
+  document.getElementById('breakdown').hidden=!valid;
+  put('warning',missing?'Enter a price per photo edit to include images.':valid?'':'Enter nonnegative numbers. Consultations and edits must be whole numbers.');
+  put('total',valid?money.format(e.total):'—');
+  if(!valid)return;
+  put('textCost',money.format(e.text));
+  put('imageCost',money.format(e.images));
+  put('inCount',e.input.toLocaleString('en-US'));
+  put('outCount',e.output.toLocaleString('en-US'));
+}
+form.addEventListener('input',update);
+form.addEventListener('submit',event=>event.preventDefault());
+form.addEventListener('reset',()=>setTimeout(update,0));
+update();
+</script>
+</body>
+</html>
